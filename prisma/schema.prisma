@@ -1,0 +1,291 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum PromoType {
+  PERCENT_DISCOUNT
+  BUY_X_GET_Y
+  CASHBACK
+  SPECIAL_PRICE
+}
+
+enum PromoStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum PromoChannel {
+  ALL
+  DINE_IN
+  TAKE_AWAY
+  DELIVERY
+  ONLINE
+}
+
+enum Weekday {
+  MON
+  TUE
+  WED
+  THU
+  FRI
+  SAT
+  SUN
+}
+
+enum SourceType {
+  INSTAGRAM
+  WEBSITE
+  BANK_EWALLET
+  MANUAL
+}
+
+enum PaymentMethodType {
+  EWALLET
+  DEBIT_CARD
+  CREDIT_CARD
+  CASH
+  OTHER
+}
+
+enum SaveOrigin {
+  MANUAL
+  BRAND_REMINDER
+}
+
+enum NotificationType {
+  PROMO_ENDING
+  NEW_PROMO
+  PROMO_STARTING
+  PROMO_ENDED
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  REJECTED
+}
+
+model Category {
+  id        Int     @id @default(autoincrement())
+  name      String  @unique
+  slug      String  @unique
+  sortOrder Int     @default(0)
+  brands    Brand[]
+  promos    Promo[]
+}
+
+model Brand {
+  id          Int             @id @default(autoincrement())
+  name        String
+  slug        String          @unique
+  logoUrl     String?
+  description String?
+  tags        String[]
+  categoryId  Int
+  category    Category        @relation(fields: [categoryId], references: [id])
+  branches    Branch[]
+  sources     BrandSource[]
+  promos      Promo[]
+  reminders   BrandReminder[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([categoryId])
+}
+
+model BrandSource {
+  id            Int        @id @default(autoincrement())
+  brandId       Int
+  brand         Brand      @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  type          SourceType
+  handleOrUrl   String
+  isActive      Boolean    @default(true)
+  lastCheckedAt DateTime?
+
+  @@unique([brandId, type, handleOrUrl])
+}
+
+model Branch {
+  id        Int           @id @default(autoincrement())
+  brandId   Int
+  brand     Brand         @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  name      String
+  address   String
+  city      String
+  latitude  Decimal?      @db.Decimal(9, 6)
+  longitude Decimal?      @db.Decimal(9, 6)
+  openTime  String?
+  closeTime String?
+  promos    PromoBranch[]
+
+  @@index([brandId])
+  @@index([city])
+}
+
+model PaymentMethod {
+  id     Int                  @id @default(autoincrement())
+  name   String               @unique
+  slug   String               @unique
+  type   PaymentMethodType
+  promos PromoPaymentMethod[]
+}
+
+model Promo {
+  id              Int                  @id @default(autoincrement())
+  brandId         Int
+  brand           Brand                @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  categoryId      Int
+  category        Category             @relation(fields: [categoryId], references: [id])
+  title           String
+  headline        String
+  description     String?
+  imageUrl        String?
+  type            PromoType
+  status          PromoStatus          @default(DRAFT)
+  discountPercent Int?
+  buyQuantity     Int?
+  freeQuantity    Int?
+  cashbackPercent Int?
+  maxCashback     Int?
+  normalPrice     Int?
+  promoPrice      Int?
+  minPurchase     Int?
+  minPeople       Int?
+  startsAt        DateTime
+  endsAt          DateTime
+  validDays       Weekday[]
+  dailyStartTime  String?
+  dailyEndTime    String?
+  channel         PromoChannel         @default(ALL)
+  allBranches     Boolean              @default(true)
+  terms           String[]
+  exclusions      String[]
+  sourceType      SourceType
+  sourceUrl       String?
+  sourcePostedAt  DateTime?
+  checkedAt       DateTime?
+  paymentMethods  PromoPaymentMethod[]
+  branches        PromoBranch[]
+  savedBy         SavedPromo[]
+  notifications   Notification[]
+  votes           PromoVote[]
+  reports         PromoReport[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@index([brandId])
+  @@index([categoryId])
+  @@index([status, endsAt])
+  @@index([startsAt, endsAt])
+}
+
+model PromoPaymentMethod {
+  promoId         Int
+  promo           Promo         @relation(fields: [promoId], references: [id], onDelete: Cascade)
+  paymentMethodId Int
+  paymentMethod   PaymentMethod @relation(fields: [paymentMethodId], references: [id], onDelete: Cascade)
+
+  @@id([promoId, paymentMethodId])
+  @@index([paymentMethodId])
+}
+
+model PromoBranch {
+  promoId  Int
+  promo    Promo  @relation(fields: [promoId], references: [id], onDelete: Cascade)
+  branchId Int
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@id([promoId, branchId])
+  @@index([branchId])
+}
+
+model User {
+  id             Int             @id @default(autoincrement())
+  email          String          @unique
+  passwordHash   String
+  name           String
+  role           Role            @default(USER)
+  savedPromos    SavedPromo[]
+  brandReminders BrandReminder[]
+  notifications  Notification[]
+  votes          PromoVote[]
+  reports        PromoReport[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model SavedPromo {
+  userId    Int
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  promoId   Int
+  promo     Promo      @relation(fields: [promoId], references: [id], onDelete: Cascade)
+  origin    SaveOrigin @default(MANUAL)
+  createdAt DateTime   @default(now())
+
+  @@id([userId, promoId])
+  @@index([promoId])
+}
+
+model BrandReminder {
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brandId   Int
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, brandId])
+  @@index([brandId])
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    Int
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  promoId   Int?
+  promo     Promo?           @relation(fields: [promoId], references: [id], onDelete: SetNull)
+  type      NotificationType
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@unique([userId, promoId, type])
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+}
+
+model PromoVote {
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  promoId      Int
+  promo        Promo    @relation(fields: [promoId], references: [id], onDelete: Cascade)
+  isStillValid Boolean
+  updatedAt    DateTime @updatedAt
+
+  @@id([userId, promoId])
+  @@index([promoId])
+}
+
+model PromoReport {
+  id        Int          @id @default(autoincrement())
+  userId    Int
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  promoId   Int
+  promo     Promo        @relation(fields: [promoId], references: [id], onDelete: Cascade)
+  reason    String
+  status    ReportStatus @default(OPEN)
+  createdAt DateTime     @default(now())
+
+  @@index([promoId, status])
+}
