@@ -1,0 +1,267 @@
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  min-height: var(--tap);
+  padding-right: 8px;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--ink);
+}
+
+.detail-skeleton {
+  height: 320px;
+  border-radius: var(--radius-lg);
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: var(--orange-soft);
+  color: var(--orange-ink);
+  font-weight: 600;
+}
+
+.detail-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 32px;
+  padding: 36px;
+  overflow: hidden;
+}
+
+.detail-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: var(--accent);
+}
+
+.detail-hero-main {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.detail-hero h1 {
+  font-size: clamp(26px, 3.4vw, 38px);
+}
+
+.detail-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.detail-brand:hover {
+  text-decoration: underline;
+}
+
+.detail-headline {
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+.detail-actions {
+  margin-top: 8px;
+}
+
+.detail-hero-side {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  justify-items: end;
+}
+
+.detail-value {
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-align: right;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.detail-grid h2 {
+  font-size: 17px;
+}
+
+.sub-title {
+  font-size: 15px;
+  margin-top: 8px;
+}
+
+.check-list,
+.pay-list,
+.day-pills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.check-list {
+  display: grid;
+  gap: 10px;
+}
+
+.check-list li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.check-list svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.icon-ok {
+  color: var(--sage-ink);
+}
+
+.icon-no {
+  color: var(--pink-ink);
+}
+
+.price-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.price-list div {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.price-list dt {
+  font-size: 13px;
+}
+
+.price-list dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.price-list dd.strike {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.day-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.day-pills li {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(28, 38, 32, 0.05);
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.day-pills li.on {
+  background: var(--sage-soft);
+  color: var(--sage-ink);
+  text-decoration: none;
+}
+
+.info-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.pay-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pay-list .badge {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.source-note {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--yellow-soft);
+  color: var(--yellow-ink);
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .detail-hero {
+    grid-template-columns: 1fr;
+    padding: 24px;
+  }
+
+  .detail-hero-side {
+    justify-items: start;
+    order: -1;
+  }
+
+  .detail-value {
+    text-align: left;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .countdown-box {
+    min-width: 0;
+    flex: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .day-pills {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .day-pills li {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+.more-from-brand {
+  margin-top: 32px;
+}

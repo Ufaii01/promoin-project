@@ -1,0 +1,125 @@
+.auth-page {
+  justify-items: center;
+}
+
+.auth-card {
+  display: grid;
+  gap: 18px;
+  width: min(440px, 100%);
+  padding: 32px;
+}
+
+.auth-head {
+  display: grid;
+  gap: 8px;
+}
+
+.auth-head h1 {
+  font-size: 26px;
+}
+
+.tabs.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-self: stretch;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.auth-tabs .tab {
+  justify-content: center;
+  min-height: 44px;
+}
+
+.google-btn {
+  display: grid;
+  justify-items: center;
+  min-height: 44px;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.form-alert {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: #fde8e6;
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.auth-form {
+  display: grid;
+  gap: 14px;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field-hint {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.password-wrap {
+  position: relative;
+}
+
+.password-wrap .input {
+  width: 100%;
+  padding-right: 52px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.auth-submit {
+  margin-top: 4px;
+  border-radius: var(--radius-sm);
+}
+
+.auth-switch {
+  text-align: center;
+  font-size: 14px;
+}
+
+.link-btn {
+  min-height: var(--tap);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.field .input {
+  width: 100%;
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 22px;
+  }
+}
