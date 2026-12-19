@@ -14,12 +14,6 @@ describe("health", () => {
     expect(res.body).toEqual({ status: "ok", database: "connected" });
   });
 
-  it("endpoint yang belum dibuat → 501", async () => {
-    const res = await api().post("/promos/compare").send({});
-    expect(res.status).toBe(501);
-    expect(res.body).toHaveProperty("message");
-  });
-
   it("URL tidak dikenal → 404 dengan format error", async () => {
     const res = await api().get("/tidak-ada");
     expect(res.status).toBe(404);

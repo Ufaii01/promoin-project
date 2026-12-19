@@ -9,6 +9,14 @@ const schema = z.object({
   GOOGLE_CLIENT_ID: z.string().default(""),
   EMAIL_API_KEY: z.string().default(""),
   EMAIL_FROM: z.string().default("Promoin <no-reply@promoin.local>"),
+  SMTP_HOST: z.string().default(""),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_USER: z.string().default(""),
+  SMTP_PASS: z.string().default(""),
+  SMTP_SECURE: z
+    .string()
+    .default("false")
+    .transform((v) => v === "true"),
   ADMIN_EMAIL: z.string().default(""),
   AI_CONFIDENCE_THRESHOLD: z.coerce.number().int().min(0).max(100).default(80),
 });

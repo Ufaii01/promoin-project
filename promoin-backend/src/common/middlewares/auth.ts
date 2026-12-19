@@ -21,6 +21,20 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
   next();
 };
 
+/** Opsional login: jika ada token valid, pasang `req.user`; jika tidak ada/tidak valid, lanjut tanpa error. */
+export const optionalAuth: RequestHandler = async (req, _res, next) => {
+  const header = req.headers.authorization ?? "";
+  const [scheme, token] = header.split(" ");
+  if (scheme === "Bearer" && token) {
+    const id = verifyToken(token);
+    if (id) {
+      const user = await prisma.user.findUnique({ where: { id }, select: { id: true, email: true, name: true, role: true } });
+      if (user) req.user = user;
+    }
+  }
+  next();
+};
+
 /** Wajib role ADMIN. Pakai setelah requireAuth. */
 export const requireAdmin: RequestHandler = (req, _res, next) => {
   if (req.user?.role !== "ADMIN") throw forbidden("Halaman ini khusus admin");

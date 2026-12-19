@@ -2,6 +2,7 @@ import { Clock, CreditCard } from "lucide-react";
 import { Link } from "react-router";
 import type { PromoCard as Promo } from "../api/types";
 import { formatPeriod, PROMO_TYPE_LABEL, promoValue, timeLabel } from "../lib/format";
+import { CompareButton } from "./CompareButton";
 import { SaveButton } from "./SaveButton";
 import "./promo-card.css";
 
@@ -43,10 +44,17 @@ export function PromoCard({ promo, showSave = true }: { promo: Promo; showSave?:
         </div>
       )}
 
-      <p className={`promo-card-time${time.urgent ? " urgent" : ""}`}>
-        <Clock size={14} aria-hidden="true" />
-        {time.text}
-      </p>
+      <div className="promo-card-footer">
+        <p className={`promo-card-time${time.urgent ? " urgent" : ""}`}>
+          <Clock size={14} aria-hidden="true" />
+          {time.text}
+        </p>
+        {!ended && (
+          <div className="promo-card-compare">
+            <CompareButton promoId={promo.id} title={promo.title} brandName={promo.brand.name} />
+          </div>
+        )}
+      </div>
     </article>
   );
 }

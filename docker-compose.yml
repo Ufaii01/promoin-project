@@ -1,3 +1,5 @@
+# Database lokal untuk promoin-backend (port 5433 di komputer, 5432 di dalam container).
+# Database yang dipakai: promoin_backend (dev) dan promoin_test (tes).
 services:
   db:
     image: postgres:17
@@ -14,17 +16,6 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-
-  app:
-    build: .
-    ports:
-      - "3000:3000"
-    environment:
-      DATABASE_URL: postgresql://promoin:promoin123@db:5432/promoin
-      PORT: "3000"
-    depends_on:
-      db:
-        condition: service_healthy
 
 volumes:
   pgdata:

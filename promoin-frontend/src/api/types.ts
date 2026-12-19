@@ -1,4 +1,5 @@
 export type PromoType = "PERCENT_DISCOUNT" | "BUY_X_GET_Y" | "CASHBACK" | "SPECIAL_PRICE";
+export type PromoChannel = "ALL" | "DINE_IN" | "TAKE_AWAY" | "DELIVERY" | "ONLINE";
 export type PromoSort = "newest" | "ending" | "discount";
 export type Weekday = "MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN";
 
@@ -40,7 +41,7 @@ export interface PromoCard {
   startsAt: string;
   endsAt: string;
   validDays: Weekday[];
-  channel: "ALL" | "DINE_IN" | "TAKE_AWAY" | "DELIVERY" | "ONLINE";
+  channel: PromoChannel;
   brand: BrandRef;
   category: Category;
   paymentMethods: PaymentMethod[];
@@ -71,6 +72,13 @@ export interface Branch {
 
 export type SourceType = "INSTAGRAM" | "WEBSITE" | "BANK_EWALLET" | "MANUAL";
 
+export interface VoteSummary {
+  validCount: number;
+  invalidCount: number;
+  total: number;
+  userVote: boolean | null;
+}
+
 export interface PromoDetail extends Omit<PromoCard, "brand"> {
   description: string | null;
   dailyStartTime: string | null;
@@ -87,6 +95,7 @@ export interface PromoDetail extends Omit<PromoCard, "brand"> {
   branches: Branch[];
   isEnded: boolean;
   hasStarted: boolean;
+  voteSummary: VoteSummary;
 }
 
 export interface BrandDetail extends BrandRef {
@@ -98,6 +107,66 @@ export interface BrandDetail extends BrandRef {
   activePromoCount: number;
   historyPromoCount: number;
 }
+
+export interface PriceCalculation {
+  applicable: boolean;
+  reason: string | null;
+  normalTotal: number | null;
+  finalTotal: number | null;
+  pricePerPerson: number | null;
+  savingsTotal: number | null;
+  savingsPercent: number | null;
+}
+
+export interface ComparePromo extends PromoCard {
+  terms: string[];
+  exclusions: string[];
+}
+
+export interface CompareItem {
+  promo: ComparePromo;
+  calculation: PriceCalculation;
+  isCheapest: boolean;
+}
+
+export interface CompareResult {
+  people: number;
+  cheapestPromoIds: number[];
+  items: CompareItem[];
+}
+
+export type NotificationType =
+  | "PROMO_ENDING"
+  | "NEW_PROMO"
+  | "PROMO_STARTING"
+  | "PROMO_ENDED"
+  | "REPORT_RESOLVED"
+  | "PROMO_UPDATED"
+  | "PROMO_REMOVED";
+
+export type NotificationFilter = "all" | "unread" | "ending" | "new" | "report";
+
+export interface NotificationItem {
+  id: number;
+  type: NotificationType;
+  title: string;
+  body: string;
+  promoId: number | null;
+  reportId: number | null;
+  readAt: string | null;
+  createdAt: string;
+  promo: {
+    id: number;
+    title: string;
+    status: string;
+    brand: { id: number; name: string; slug: string };
+  } | null;
+}
+
+export type ReportReason = "NOT_MATCHING" | "EXPIRED" | "CANNOT_USE" | "WRONG_INFO" | "OTHER";
+export type ReportStatus = "OPEN" | "RESOLVED";
+export type ReportCause = "SYSTEM_ERROR" | "NOT_SYSTEM_ERROR";
+export type ReportAction = "FIXED" | "REMOVED" | "NONE";
 
 export interface User {
   id: number;

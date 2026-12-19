@@ -1,11 +1,17 @@
-import { ArrowUpRight, Check, ChevronLeft, CircleAlert, Clock, CreditCard, ExternalLink, MapPin, Store, X } from "lucide-react";
-import { Link, useParams } from "react-router";
+import { ArrowUpRight, Check, ChevronLeft, CircleAlert, Clock, CreditCard, ExternalLink, Flag, MapPin, Minus, Plus, Store, ThumbsDown, ThumbsUp, X } from "lucide-react";
+import { useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { catalogApi } from "../api/catalog";
 import { ApiError } from "../api/client";
-import type { PromoDetail } from "../api/types";
+import type { PromoDetail, VoteSummary } from "../api/types";
+import { useAuth } from "../auth/AuthContext";
+import { CompareButton } from "../components/CompareButton";
 import { Countdown } from "../components/Countdown";
 import { PromoCard } from "../components/PromoCard";
+import { ReportModal } from "../components/ReportModal";
 import { SaveButton } from "../components/SaveButton";
+import { useToast } from "../components/Toast";
+import { calculatePromoPrice } from "../lib/pricing";
 import {
   CHANNEL_LABEL,
   clock,
@@ -54,8 +60,20 @@ export function PromoDetailPage() {
 }
 
 function Detail({ promo }: { promo: PromoDetail }) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [reportOpen, setReportOpen] = useState(false);
   const days = new Set(promo.validDays.length ? promo.validDays : WEEK_ORDER);
   const hasHours = promo.dailyStartTime && promo.dailyEndTime;
+
+  function openReport() {
+    if (!user) {
+      navigate(`/masuk?next=${encodeURIComponent(location.pathname + location.search)}`);
+      return;
+    }
+    setReportOpen(true);
+  }
 
   return (
     <>
@@ -80,6 +98,9 @@ function Detail({ promo }: { promo: PromoDetail }) {
           <p className="detail-headline">{promo.headline}</p>
           <div className="row detail-actions">
             {!promo.isEnded && <SaveButton promoId={promo.id} title={promo.title} size="full" />}
+            {!promo.isEnded && (
+              <CompareButton promoId={promo.id} title={promo.title} brandName={promo.brand.name} size="full" />
+            )}
             <Link to={`/brand/${promo.brand.slug}`} className="btn btn-primary">
               Cek brand
             </Link>
@@ -90,6 +111,10 @@ function Detail({ promo }: { promo: PromoDetail }) {
                 <span className="sr-only">(buka di tab baru)</span>
               </a>
             )}
+            <button type="button" className="btn btn-ghost" onClick={openReport}>
+              <Flag size={16} aria-hidden="true" />
+              Laporkan promo ini
+            </button>
           </div>
         </div>
 
@@ -230,10 +255,13 @@ function Detail({ promo }: { promo: PromoDetail }) {
             </p>
             <p className="source-note">Detail promo bisa berubah. Cek posting aslinya sebelum datang ke toko.</p>
           </section>
+
+          <VoteBox promoId={promo.id} initial={promo.voteSummary} />
         </aside>
       </div>
 
       <MoreFromBrand promo={promo} />
+      {reportOpen && <ReportModal promoId={promo.id} promoTitle={promo.title} onClose={() => setReportOpen(false)} />}
     </>
   );
 }
@@ -267,6 +295,9 @@ function MoreFromBrand({ promo }: { promo: PromoDetail }) {
 }
 
 function PriceInfo({ promo }: { promo: PromoDetail }) {
+  const [people, setPeople] = useState(() => promo.minPeople ?? 1);
+  const calc = calculatePromoPrice(promo, people);
+
   const rows: Array<[string, string]> = [];
   if (promo.normalPrice != null) rows.push(["Harga normal", rupiah(promo.normalPrice)]);
   if (promo.promoPrice != null) rows.push(["Harga promo", rupiah(promo.promoPrice)]);
@@ -282,7 +313,7 @@ function PriceInfo({ promo }: { promo: PromoDetail }) {
 
   return (
     <section className="glass panel stack" aria-labelledby="price-title">
-      <h2 id="price-title">Harga</h2>
+      <h2 id="price-title">Harga & hitung biaya</h2>
       <dl className="price-list">
         {rows.map(([label, value]) => (
           <div key={label}>
@@ -291,6 +322,116 @@ function PriceInfo({ promo }: { promo: PromoDetail }) {
           </div>
         ))}
       </dl>
+
+      <div className="calc-box">
+        <div className="calc-head">
+          <span className="calc-label">Simulasi untuk</span>
+          <div className="calc-stepper" role="group" aria-label="Jumlah orang">
+            <button
+              type="button"
+              className="btn btn-ghost calc-step-btn"
+              onClick={() => setPeople((n) => Math.max(1, n - 1))}
+              disabled={people <= 1}
+              aria-label="Kurangi jumlah orang"
+            >
+              <Minus size={14} aria-hidden="true" />
+            </button>
+            <span className="calc-people">{people} orang</span>
+            <button
+              type="button"
+              className="btn btn-ghost calc-step-btn"
+              onClick={() => setPeople((n) => Math.min(50, n + 1))}
+              disabled={people >= 50}
+              aria-label="Tambah jumlah orang"
+            >
+              <Plus size={14} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {calc.applicable && calc.finalTotal != null ? (
+          <div className="calc-result">
+            <div>
+              <span className="muted">Total bayar</span>
+              <strong>{rupiah(calc.finalTotal)}</strong>
+            </div>
+            <div>
+              <span className="muted">Per orang</span>
+              <strong>{calc.pricePerPerson != null ? rupiah(calc.pricePerPerson) : "—"}</strong>
+            </div>
+            {calc.savingsTotal != null && calc.savingsTotal > 0 && (
+              <div>
+                <span className="muted">Hemat</span>
+                <strong className="calc-save">
+                  {rupiah(calc.savingsTotal)}
+                  {calc.savingsPercent != null ? ` (${calc.savingsPercent}%)` : ""}
+                </strong>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="muted calc-unavail">{calc.reason ?? "Harga belum bisa dihitung."}</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function VoteBox({ promoId, initial }: { promoId: number; initial: VoteSummary }) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const toast = useToast();
+  const [summary, setSummary] = useState(initial);
+  const [busy, setBusy] = useState(false);
+
+  async function cast(isStillValid: boolean) {
+    if (!user) {
+      navigate(`/masuk?next=${encodeURIComponent(location.pathname + location.search)}`);
+      return;
+    }
+    setBusy(true);
+    try {
+      const next = await catalogApi.vote(promoId, isStillValid);
+      setSummary(next);
+      toast("Terima kasih atas konfirmasimu");
+    } catch (e) {
+      toast((e as Error).message, "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="glass panel stack" aria-labelledby="vote-title">
+      <h2 id="vote-title">Apakah promo masih berlaku?</h2>
+      <p className="muted" style={{ fontSize: 13 }}>
+        {summary.total > 0
+          ? `${summary.validCount} mengatakan masih berlaku · ${summary.invalidCount} mengatakan tidak`
+          : "Belum ada suara dari pengguna."}
+      </p>
+      <div className="vote-buttons">
+        <button
+          type="button"
+          className={`btn ${summary.userVote === true ? "btn-primary" : "btn-ghost"}`}
+          onClick={() => cast(true)}
+          disabled={busy}
+          aria-pressed={summary.userVote === true}
+        >
+          <ThumbsUp size={16} aria-hidden="true" />
+          Masih berlaku ({summary.validCount})
+        </button>
+        <button
+          type="button"
+          className={`btn ${summary.userVote === false ? "btn-primary" : "btn-ghost"}`}
+          onClick={() => cast(false)}
+          disabled={busy}
+          aria-pressed={summary.userVote === false}
+        >
+          <ThumbsDown size={16} aria-hidden="true" />
+          Tidak berlaku ({summary.invalidCount})
+        </button>
+      </div>
     </section>
   );
 }

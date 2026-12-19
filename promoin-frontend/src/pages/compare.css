@@ -1,0 +1,184 @@
+.compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.compare-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+}
+
+.stepper-btn {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.stepper-val {
+  min-width: 84px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.compare-table-wrap {
+  border-radius: 24px;
+  overflow-x: auto;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.compare-table tbody th {
+  width: 190px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.compare-table tbody tr:last-child th,
+.compare-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.cheapest-col {
+  background: rgba(107, 158, 120, 0.12);
+}
+
+.compare-col-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.compare-col-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cheapest-badge {
+  background: var(--sage);
+  color: #ffffff;
+}
+
+.compare-rm-btn {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.compare-col-brand {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.compare-col-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  margin-top: 2px;
+}
+
+.compare-col-title:hover {
+  text-decoration: underline;
+}
+
+.compare-price {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.compare-unavail {
+  color: var(--orange-ink);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.compare-terms {
+  margin: 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.compare-mobile-list {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .compare-table-wrap {
+    display: none;
+  }
+
+  .compare-mobile-list {
+    display: grid;
+    gap: 14px;
+  }
+
+  .compare-mobile-card {
+    position: relative;
+    display: grid;
+    gap: 12px;
+    padding: 18px;
+    border-radius: 22px;
+    overflow: hidden;
+  }
+
+  .compare-mobile-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--accent);
+  }
+
+  .cheapest-card {
+    outline: 2px solid var(--sage);
+  }
+
+  .compare-mobile-dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+    margin: 0;
+  }
+
+  .compare-mobile-dl dt {
+    font-size: 12px;
+  }
+
+  .compare-mobile-dl dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+  }
+}

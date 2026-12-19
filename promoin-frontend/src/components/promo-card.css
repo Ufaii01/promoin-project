@@ -103,18 +103,31 @@
   color: var(--ink-2);
 }
 
+.promo-card-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+  margin-right: 52px;
+}
+
 .promo-card-time {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   justify-self: start;
-  margin-top: 6px;
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
   background: rgba(28, 38, 32, 0.06);
   color: var(--ink-2);
+}
+
+.promo-card-compare {
+  position: relative;
+  z-index: 2;
 }
 
 .promo-card-time.urgent {
@@ -135,6 +148,4 @@
   z-index: 2;
 }
 
-.promo-card-time {
-  margin-right: 52px;
-}
+

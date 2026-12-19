@@ -1,6 +1,7 @@
 import { Bell, CalendarDays, Columns3, Home, LogIn } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router";
 import { useAuth } from "../auth/AuthContext";
+import { useNotifications } from "../notifications/NotificationContext";
 import { UserMenu } from "./UserMenu";
 import "./navbar.css";
 
@@ -12,9 +13,9 @@ const links = [
 
 export function Navbar() {
   const { user, initializing, signOut } = useAuth();
+  const { unreadCount } = useNotifications();
   const location = useLocation();
-  // Titik hijau diisi di fitur Notifikasi (10).
-  const hasUnread = false;
+  const hasUnread = unreadCount > 0;
   const loginHref = location.pathname === "/masuk" ? "/masuk" : `/masuk?next=${encodeURIComponent(location.pathname + location.search)}`;
 
   return (

@@ -3,6 +3,7 @@ import { savingsPercent } from "../../common/domain/pricing";
 import { wibDayRange } from "../../common/domain/time";
 import { paginate, toSkipTake, type PageQuery } from "../../common/types/pagination";
 import { notFound } from "../../common/errors/http-error";
+import { voteRepository } from "../vote/vote.repository";
 import { promoDetailRepository, promoRepository, type PromoCardRow } from "./promo.repository";
 
 export type PromoSort = "newest" | "ending" | "discount";
@@ -89,9 +90,11 @@ export const promoService = {
  * Detail publik: hanya PUBLISHED. Promo yang sudah lewat endsAt tetap bisa dibuka
  * (ditandai `isEnded`) karena muncul di riwayat brand. DRAFT, ARCHIVED, REMOVED → 404.
  */
-export async function getPublicPromoDetail(id: number, now = new Date()) {
+export async function getPublicPromoDetail(id: number, userId?: number, now = new Date()) {
   const row = await promoDetailRepository.findById(id);
   if (!row || row.status !== "PUBLISHED") throw notFound("Promo tidak ditemukan");
+
+  const voteSummary = await voteRepository.getSummary(id, userId);
 
   const { brand, branches, paymentMethods, status: _status, ...rest } = row;
   const { branches: brandBranches, ...brandInfo } = brand;
@@ -110,5 +113,6 @@ export async function getPublicPromoDetail(id: number, now = new Date()) {
     savingsPercent: savingsPercent(row),
     isEnded: row.endsAt <= now,
     hasStarted: row.startsAt <= now,
+    voteSummary,
   };
 }

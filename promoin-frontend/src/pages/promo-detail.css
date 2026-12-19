@@ -265,3 +265,86 @@
 .more-from-brand {
   margin-top: 32px;
 }
+
+.calc-box {
+  margin-top: 8px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 12px;
+}
+
+.calc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.calc-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.calc-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+}
+
+.calc-step-btn {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.calc-people {
+  min-width: 68px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.calc-result {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.calc-result > div {
+  display: grid;
+  gap: 2px;
+}
+
+.calc-result span {
+  font-size: 12px;
+}
+
+.calc-result strong {
+  font-size: 16px;
+}
+
+.calc-save {
+  color: var(--sage-ink);
+}
+
+.calc-unavail {
+  font-size: 13px;
+}
+
+.vote-buttons {
+  display: grid;
+  gap: 8px;
+}
+
+.vote-buttons .btn {
+  justify-content: flex-start;
+}

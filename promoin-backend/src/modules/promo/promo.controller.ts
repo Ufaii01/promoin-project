@@ -50,6 +50,6 @@ export const promoController = {
 
 export const promoDetailController = {
   async get(req: Request, res: Response) {
-    res.json({ data: await getPublicPromoDetail(parseId(req.params)) });
+    res.json({ data: await getPublicPromoDetail(parseId(req.params), req.user?.id) });
   },
 };
